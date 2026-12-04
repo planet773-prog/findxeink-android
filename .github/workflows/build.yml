@@ -32,9 +32,12 @@ jobs:
         run: gradle --no-daemon :app:assembleRelease
 
       - name: Rename APK
+        id: apk
         run: |
+          VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/FindXeink-${GITHUB_REF_NAME//\//-}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/FindXeink-v$VERSION.apk"
           ls -l dist
 
       - uses: actions/upload-artifact@v4
@@ -42,9 +45,16 @@ jobs:
           name: FindXeink-apk
           path: dist/*.apk
 
+      # Every push to main publishes (or updates) the release for the current
+      # versionName — bump versionName in app/build.gradle.kts for a new release.
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.apk.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: v${{ steps.apk.outputs.version }}
           files: dist/*.apk
-          generate_release_notes: true
+          body: |
+            APK herunterladen und auf dem Handy installieren („Installation aus unbekannten Quellen“ erlauben).
+            Noch nicht auf allen Modellen getestet: Rückmeldungen bitte mit dem Protokoll-Log aus der App als Issue.

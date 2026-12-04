@@ -40,4 +40,4 @@ Getestete Basis: Protokoll-Unit-Tests mit echten Gerätemitschnitten aus dem Ups
 ```
 gradle :app:assembleRelease
 ```
-(Gradle 8.11, JDK 17, Android SDK 35). Der GitHub-Actions-Workflow baut bei jedem Push; ein Tag `v*` erzeugt ein Release mit APK.
+(Gradle 8.11, JDK 17, Android SDK 35). Der GitHub-Actions-Workflow baut bei jedem Push und veröffentlicht das APK als Release `v<versionName>` (für eine neue Version `versionName` in `app/build.gradle.kts` erhöhen).
